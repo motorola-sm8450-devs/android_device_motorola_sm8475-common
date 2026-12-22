@@ -16,7 +16,7 @@
 
 #define LOG_TAG "TouchscreenGestureService"
 
-#include <fstream>
+#include <iterator>
 
 #include <android-base/file.h>
 #include <android-base/logging.h>
@@ -29,23 +29,24 @@ namespace lineage {
 namespace touch {
 
 ndk::ScopedAStatus TouchscreenGesture::getSupportedGestures(std::vector<Gesture>* _aidl_return) {
-    std::vector<Gesture> gestures;
-    for (int32_t i = 0; i < std::size(kGestureNodes); ++i) {
-        gestures.push_back({i, kGestureNodes[i].name, kGestureNodes[i].keycode});
+    _aidl_return->clear();
+    _aidl_return->reserve(std::size(kGestureNodes));
+    for (std::size_t i = 0; i < std::size(kGestureNodes); ++i) {
+        const auto& node = kGestureNodes[i];
+        _aidl_return->push_back({static_cast<int32_t>(i), node.name, node.keycode});
     }
 
-    *_aidl_return = gestures;
     return ndk::ScopedAStatus::ok();
 }
 
 ndk::ScopedAStatus TouchscreenGesture::setGestureEnabled(const Gesture& gesture, bool enable) {
-    if (gesture.id >= std::size(kGestureNodes)) {
+    if (gesture.id < 0 || static_cast<std::size_t>(gesture.id) >= std::size(kGestureNodes)) {
         return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
     }
 
-    if (!android::base::WriteStringToFile(enable ? kGestureNodes[gesture.id].enable : kGestureNodes[gesture.id].disable,
-                                          kGestureNodes[gesture.id].path)) {
-        LOG(ERROR) << "Writing to file " << kGestureNodes[gesture.id].path << " failed";
+    const auto& node = kGestureNodes[gesture.id];
+    if (!android::base::WriteStringToFile(enable ? node.enable : node.disable, node.path)) {
+        LOG(ERROR) << "Writing to file " << node.path << " failed";
         return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
     }
 

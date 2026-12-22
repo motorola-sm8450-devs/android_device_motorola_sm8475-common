@@ -248,9 +248,7 @@ wcd938x_dlkm.ko
 wcd938x_slave_dlkm.ko
 wcd937x_dlkm.ko
 wcd937x_slave_dlkm.ko
-aw882xx_dlkm.ko
 aw87xxx_dlkm.ko
-fs19xx_dlkm.ko
 hdmi_dlkm.ko
 camera.ko
 msm-cvp.ko

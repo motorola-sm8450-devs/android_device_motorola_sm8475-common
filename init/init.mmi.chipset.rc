@@ -34,5 +34,6 @@ on boot
     chmod 0660 /sys/module/qpnp_adaptive_charge/parameters/charging_enabled
 
 on property:sys.boot_completed=1
+    setprop vendor.powerhal.init 1
     write /sys/devices/platform/soc/soc:mmi,charger/state_sync 1
 
